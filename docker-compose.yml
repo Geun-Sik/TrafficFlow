@@ -1,0 +1,62 @@
+name: trafficflow
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: traffic
+      POSTGRES_USER: traffic
+      POSTGRES_PASSWORD: demo_trafficflow_local_only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-traffic.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U traffic -d traffic"]
+      interval: 5s
+      retries: 20
+  api:
+    build: .
+    environment:
+      TRAFFIC_DSN: postgresql://traffic:demo_trafficflow_local_only@db/traffic
+    ports: ["127.0.0.1:8096:8000"]
+    volumes: ["./data:/srv/data","./app:/srv/app:ro","./frontend:/srv/frontend:ro"]
+    depends_on:
+      db:
+        condition: service_healthy
+  collector:
+    profiles: ["live"]
+    build: .
+    command: ["python","-m","app.collector"]
+    environment:
+      TRAFFIC_DSN: postgresql://traffic:demo_trafficflow_local_only@db/traffic
+      ITS_API_KEY: ${ITS_API_KEY:-}
+      ITS_ROUTES: ${ITS_ROUTES:-0010}
+    volumes: ["./data:/srv/data","./app:/srv/app:ro"]
+    depends_on:
+      db:
+        condition: service_healthy
+  airflow:
+    profiles: ["airflow"]
+    image: apache/airflow:2.10.5-python3.11
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://traffic:demo_trafficflow_local_only@db/airflow
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      PYTHONPATH: /srv
+      TRAFFIC_DSN: postgresql://traffic:demo_trafficflow_local_only@db/traffic
+      ITS_API_KEY: ${ITS_API_KEY:-}
+      ITS_ROUTES: ${ITS_ROUTES:-0010}
+    ports: ["127.0.0.1:8086:8080"]
+    volumes:
+      - airflowlogs:/opt/airflow/logs
+      - ./dags:/opt/airflow/dags:ro
+      - ./app:/srv/app:ro
+      - ./data:/srv/data
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
+  airflowlogs:

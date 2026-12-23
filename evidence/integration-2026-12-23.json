@@ -1,0 +1,44 @@
+{
+  "geometry": {
+    "source_rows": 1583936,
+    "road_rank": "101",
+    "highway_links": 29420,
+    "route_numbers": 46,
+    "invalid_geometry": 0,
+    "sha256": "BD2F74233563713B143C037EB5B948FF3E2C7763E523C025063D212946381D28"
+  },
+  "archive": {
+    "date": "2026-12-22",
+    "window": "07:00-07:55 KST",
+    "frames": 12,
+    "links_per_frame": 25681,
+    "rows": 308172,
+    "out_of_scope": 12382692,
+    "invalid": 0,
+    "conflicts": 0,
+    "sha256": "20835E47BD905B3D155DF0A89412575A2DB53E73C9638E09D17A6894167652A5",
+    "crc_verified": true,
+    "reinsert_test_inserted": 0
+  },
+  "live": {
+    "observed_at": "2026-12-23T13:20:00+09:00",
+    "source_total": 599870,
+    "matched": 27985,
+    "out_of_scope": 571885,
+    "duplicates": 0,
+    "route_numbers": 44,
+    "response_bytes": 152219934,
+    "sha256": "6b26151d8f07a48eb0f46d04d530f22e8cbbb5bbcb4f89b52f96de21b5b4c16d",
+    "scheduled_observation": "2026-12-23T13:25:00+09:00",
+    "scheduled_matched": 27983,
+    "scheduled_dag_state": "success"
+  },
+  "deployment": {
+    "url": "https://gsleelab.com/trafficflow/",
+    "http_status": 200,
+    "docs_status": 404,
+    "env_status": 404,
+    "hub": "https://gsleelab.com/",
+    "existing_market_status": 200
+  }
+}

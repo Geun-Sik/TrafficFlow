@@ -1,0 +1,28 @@
+services:
+  api:
+    networks:
+      default:
+        aliases: [trafficflow-private-api]
+  public_proxy:
+    image: nginx:stable-alpine
+    user: "101:101"
+    entrypoint: ["nginx","-g","daemon off;"]
+    networks:
+      default:
+      public_edge:
+        aliases: [trafficflow-public]
+    volumes:
+      - ./deployment/nginx-public.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/var/www/trafficflow:ro
+    read_only: true
+    tmpfs:
+      - /tmp:uid=101,gid=101,mode=0700,size=192m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    depends_on: [api]
+networks:
+  public_edge:
+    external: true
+    name: marketatlas_public_edge

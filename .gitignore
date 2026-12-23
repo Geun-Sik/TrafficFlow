@@ -1,0 +1,17 @@
+data/raw/
+data/derived/
+.env
+__pycache__/
+.idea/
+
+.env
+.env.*
+!.env.example
+.idea/
+.openai/
+.venv/
+__pycache__/
+node_modules/
+*.pem
+*.key
+*.log
